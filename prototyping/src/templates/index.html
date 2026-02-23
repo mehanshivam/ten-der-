@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tender Smart Proxy</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f7;
+        }
+
+        h1 {
+            color: #1d1d1f;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #0071e3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #0077ed;
+        }
+
+        .tender-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .tender-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .tender-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .tender-id {
+            font-size: 12px;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tender-title {
+            margin: 10px 0;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #1d1d1f;
+        }
+
+        .tender-date {
+            font-size: 13px;
+            color: #86868b;
+            margin-bottom: 15px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-download {
+            background: #e8e8ed;
+            color: #1d1d1f;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .btn-local {
+            background: #e3f2fd;
+            color: #0071e3;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Tender Intelligence <span style="font-weight:300; color:#86868b">Prototype</span></h1>
+
+    <div class="controls">
+        <form action="/trigger-scrape" method="post" style="display:inline;">
+            <button type="submit">↻ Refresh Tenders</button>
+        </form>
+        <form action="/trigger-download" method="post" style="display:inline; margin-left: 10px;">
+            <button type="submit">⬇ Download All PDFs</button>
+        </form>
+    </div>
+
+    <div class="tender-grid">
+        {% for tender in tenders %}
+        <div class="tender-card">
+            <div class="tender-id">{{ tender.TenderID }}</div>
+            <div class="tender-title">{{ tender.Title }}</div>
+            <div class="tender-date">Closing: {{ tender.ClosingDate }}</div>
+
+            <div class="actions">
+                <a href="{{ tender.DetailUrl }}" target="_blank" class="btn-download">Original Link</a>
+                {% if tender.LocalPath %}
+                <a href="/download/{{ tender.TenderID }}" class="btn-download btn-local">View Local Copy</a>
+                {% else %}
+                <span style="font-size:12px; color:#999; align-self:center;">Not cached</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+
+</html>

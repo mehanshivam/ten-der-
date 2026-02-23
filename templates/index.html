@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TenderScout Prototype</title>
+    <style>
+        :root {
+            --primary: #0047AB;
+            --secondary: #00BFFF;
+            --bg: #F4F7FE;
+            --card-bg: #FFFFFF;
+            --text: #2D3748;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify_content: space-between;
+            align_items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align_items: center;
+            gap: 10px;
+        }
+
+        .refresh-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .tender-list {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #F7FAFC;
+            text-align: left;
+            padding: 15px;
+            font-size: 14px;
+            color: #4A5568;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background-color: #F7FAFC;
+        }
+
+        .tender-title {
+            font-weight: 600;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .tender-org {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .tag-fresh {
+            background-color: #C6F6D5;
+            color: #2F855A;
+        }
+
+        .action-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5z"/>
+                </svg>
+                TenderScout Dashboard
+            </div>
+            <a href="/scrape" class="refresh-btn">Fetch Latest Tenders</a>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_tenders }}</div>
+                <div class="stat-label">Total Active Tenders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">₹ --</div>
+                <div class="stat-label">Total Opportunity Value</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ fresh_today }}</div>
+                <div class="stat-label">Fresh Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">CPPP</div>
+                <div class="stat-label">Source Portal</div>
+            </div>
+        </div>
+
+        <div class="tender-list">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tender Details</th>
+                        <th>Reference / ID</th>
+                        <th>Dates</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tender in tenders %}
+                    <tr>
+                        <td>
+                            <span class="tender-title">{{ tender['Tender Title'] }}</span>
+                            <div class="tender-org">{{ tender['Organisation'] }}</div>
+                            <span class="tag tag-fresh">Fresh</span>
+                        </td>
+                        <td>
+                            <div><strong>Ref:</strong> {{ tender['Reference No'] }}</div>
+                            <div style="font-size: 11px; color: #aaa;">ID: {{ tender['Tender ID'] }}</div>
+                        </td>
+                        <td>
+                            <div style="color: #E53E3E;"><strong>Closing:</strong> {{ tender['Closing Date'] }}</div>
+                            <div style="font-size: 11px; color: #718096;">Pub: {{ tender['Published Date'] }}</div>
+                        </td>
+                        <td>
+                            <a href="{{ tender['Link'] }}" target="_blank" class="action-link">View Source &rarr;</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

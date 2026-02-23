@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Data and large files
+*.csv
+*.xlsx
+.DS_Store
+
+# Logs
+*.log
+
+# VSCode or other editors
+.vscode/
+.idea/
