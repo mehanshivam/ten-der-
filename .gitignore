@@ -21,3 +21,12 @@ ENV/
 # VSCode or other editors
 .vscode/
 .idea/
+
+# Tender Backend Ignore
+Tender247_Scraper/downloads/
+downloads/
+recordings/
+*.db
+*.html
+*.png
+data/temp/

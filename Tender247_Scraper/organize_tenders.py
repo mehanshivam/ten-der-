@@ -19,49 +19,48 @@ def extract_zip(zip_path, extract_to):
 
 def organize_tenders():
     """
-    Iterates through zip files in the downloads directory,
-    extracts them into their own folders, and handles nested zips.
+    Recursively scans the downloads directory for any zip files,
+    extracts them into their own folders, and deletes the original zip
+    to prevent re-extraction. Naturally handles nested zips.
     """
-    # ensure downloads dir exists
     if not os.path.exists(DOWNLOADS_DIR):
         print(f"Directory {DOWNLOADS_DIR} not found.")
         return
 
-    # iterate through all files in downloads dir
-    for filename in os.listdir(DOWNLOADS_DIR):
-        if filename.endswith(".zip"):
-            file_path = os.path.join(DOWNLOADS_DIR, filename)
+    extracted_any = True
+    while extracted_any:
+        extracted_any = False
+        for root, dirs, files in os.walk(DOWNLOADS_DIR):
+            for filename in files:
+                if filename.lower().endswith(".zip"):
+                    file_path = os.path.join(root, filename)
+                    
+                    # Create a directory name based on the zip file name (without extension)
+                    folder_name = os.path.splitext(filename)[0]
+                    extract_path = os.path.join(root, folder_name)
+                    
+                    if not os.path.exists(extract_path):
+                        os.makedirs(extract_path)
+                    
+                    extract_zip(file_path, extract_path)
+                    
+                    # Delete the zip file so we don't process it again
+                    try:
+                        os.remove(file_path)
+                        print(f"Deleted original zip: {file_path}")
+                    except Exception as e:
+                        print(f"Warning: Could not delete {file_path}: {e}")
+                        # Rename it so it's not picked up again in the loop
+                        try:
+                            os.rename(file_path, file_path + ".processed")
+                        except:
+                            pass
+                    
+                    extracted_any = True
+                    break # Break out of files loop
             
-            # create a directory name based on the zip file name (without extension)
-            folder_name = os.path.splitext(filename)[0]
-            extract_path = os.path.join(DOWNLOADS_DIR, folder_name)
-            
-            # create the directory if it doesn't exist
-            if not os.path.exists(extract_path):
-                os.makedirs(extract_path)
-            
-            # extract the main zip file
-            extract_zip(file_path, extract_path)
-            
-            # Check for nested zip files within the extracted folder
-            for root, dirs, files in os.walk(extract_path):
-                for nested_file in files:
-                    if nested_file.endswith(".zip"):
-                        nested_zip_path = os.path.join(root, nested_file)
-                        
-                        # create a folder for the nested zip
-                        nested_folder_name = os.path.splitext(nested_file)[0]
-                        nested_extract_path = os.path.join(root, nested_folder_name)
-                        
-                        if not os.path.exists(nested_extract_path):
-                            os.makedirs(nested_extract_path)
-                            
-                        # extract nested zip
-                        extract_zip(nested_zip_path, nested_extract_path)
-                        
-                        # Optional: Remove the nested zip file after extraction to save space? 
-                        # For now, let's keep it to be safe, or we can move it.
-                        # os.remove(nested_zip_path) 
+            if extracted_any:
+                break # Break out of os.walk to restart from the top since the directory structure changed
 
 if __name__ == "__main__":
     organize_tenders()
